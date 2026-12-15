@@ -24,7 +24,7 @@ $TestsDir = Join-Path $AscentObsDir "tests"
 $DepsDir = Join-Path $ObsStudioDir ".deps\obs-deps-2024-03-19-x64"
 $BuildDir = Join-Path $ObsStudioDir "build_x64"
 $RunDir = Join-Path $BuildDir "rundir\$Configuration"
-$OutDir = Join-Path $env:TEMP "ascent-obs-tests"
+$OutDir = Join-Path $env:TEMP "catchthat-obs-tests"
 
 $VsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $VsPath = & $VsWhere -latest -products * -property installationPath

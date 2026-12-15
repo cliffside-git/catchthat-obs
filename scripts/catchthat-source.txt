@@ -6,8 +6,7 @@ Studio. It is free software licensed under the GNU General Public License,
 version 2 or later. The licence text is in LICENSE.txt beside this file.
 
 Source code for exactly this build:
-  https://github.com/cliffside-git/ascent-obs/tree/@COMMIT@
-  built with RECORDER_BRAND=CatchThat and RecorderBrand=CatchThat
+  https://github.com/cliffside-git/catchthat-obs/tree/@COMMIT@
 
 OBS Studio itself: https://github.com/obsproject/obs-studio
 

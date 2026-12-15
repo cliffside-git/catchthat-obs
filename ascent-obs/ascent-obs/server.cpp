@@ -184,7 +184,7 @@ void Server::Shutdown() {
 bool Server::Init(CommandLine* options) {
   if (options->HasSwitch(kCmdLineParamDebuggerAttach)) {
     ::MessageBox(NULL,
-                 L"ascent-obs debugger attach message",
+                 L"catchthat-obs debugger attach message",
                  L"DebuggerAttach",
                  MB_OK);
   }

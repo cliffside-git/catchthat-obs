@@ -8,15 +8,10 @@
 
 #include "hook-helpers.h"
 
-/* Names our own hook shares with the recorder, per product, so Ascent's and
- * CatchThat's hooks never answer each other inside one game. */
-#ifdef RECORDER_BRAND_CATCHTHAT
+/* Names our own hook shares with the recorder. Ascent's recorder uses
+ * Ascent_CaptureHook_*, so the two never answer each other inside one game. */
 #define HOOK_OBJECT_PREFIX    "CatchThat_CaptureHook_"
 #define HOOK_OBJECT_PREFIX_W  L"CatchThat_CaptureHook_"
-#else
-#define HOOK_OBJECT_PREFIX    "Ascent_CaptureHook_"
-#define HOOK_OBJECT_PREFIX_W  L"Ascent_CaptureHook_"
-#endif
 
 #define EVENT_CAPTURE_RESTART HOOK_OBJECT_PREFIX_W L"Restart"
 #define EVENT_CAPTURE_STOP    HOOK_OBJECT_PREFIX_W L"Stop"

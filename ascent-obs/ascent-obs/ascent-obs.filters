@@ -187,7 +187,7 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="logo.ico">
+    <Image Include="catchthat.ico">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>
@@ -314,7 +314,7 @@
     <Text Include="README.md" />
   </ItemGroup>
   <ItemGroup>
-    <Manifest Include="ascent-obs.manifest">
+    <Manifest Include="catchthat-obs.manifest">
       <Filter>Source Files</Filter>
     </Manifest>
   </ItemGroup>

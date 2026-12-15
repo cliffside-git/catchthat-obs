@@ -2,7 +2,8 @@
 
 /* Which graphics hook game capture talks to.
  *
- * "ascent" is our own fork's hook (ascent-graphics-hook32/64.dll, Ascent_*
+ * "ascent" (the id the app sends, kept from ascent-obs) is our own hook
+ * (catchthat-graphics-hook32/64.dll, CatchThat_*
  * object names, hook_info with ready_to_capture). "obs" is upstream OBS
  * Studio's unmodified, OBS-signed hook (graphics-hook32/64.dll, CaptureHook_*
  * names, the 648-byte hook_info), shipped in data/obs-plugins/win-capture/obs/.

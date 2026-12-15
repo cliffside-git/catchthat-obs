@@ -1,9 +1,6 @@
 param(
     [string]$TargetPath = "",
     [string]$Configuration = "RelWithDebInfo",
-    # The product the build was made for (RECORDER_BRAND / RecorderBrand).
-    [ValidateSet("Ascent", "CatchThat")]
-    [string]$Brand = "Ascent",
     [switch]$DryRun
 )
 
@@ -11,8 +8,9 @@ param(
 $ObsStudioDir = Join-Path $PSScriptRoot "..\obs-studio"
 $ObsStudioDir = (Resolve-Path $ObsStudioDir -ErrorAction Stop).Path
 
-$Prefix = if ($Brand -eq "CatchThat") { "catchthat" } else { "ascent" }
-$MuxName = if ($Brand -eq "CatchThat") { "catchthat-ffmpeg-mux.exe" } else { "ascentobs-ffmpeg-mux.exe" }
+# Names from obs-studio/libobs/util/recorder-brand.h
+$Prefix = "catchthat"
+$MuxName = "catchthat-ffmpeg-mux.exe"
 
 if ($TargetPath -eq "") {
     $TargetPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "$Prefix-obs"
@@ -29,20 +27,18 @@ $SkipCount = 0
 $ErrorCount = 0
 
 Write-Host "======================================================="
-Write-Host "  Ascent-OBS Build Collector"
+Write-Host "  CatchThat OBS Build Collector"
 Write-Host "======================================================="
 Write-Host "OBS Studio:    $ObsStudioDir"
 Write-Host "Build Config:  $Configuration"
-Write-Host "Brand:         $Brand"
 Write-Host "Target:        $TargetPath"
 if ($DryRun) { Write-Host "MODE:          DRY RUN (no files will be copied)" -ForegroundColor Yellow }
 Write-Host "======================================================="
 
-# A folder that already holds the other brand would ship both input overlays,
+# A folder that already holds Ascent's recorder would ship both input overlays,
 # which register the same source and read different shared memory.
-$OtherExe = if ($Brand -eq "CatchThat") { "ascent-obs.exe" } else { "catchthat-obs.exe" }
-if (Test-Path -LiteralPath (Join-Path $TargetPath "bin\64bit\$OtherExe")) {
-    throw "$TargetPath holds the other brand's recorder ($OtherExe). Use an empty folder."
+if (Test-Path -LiteralPath (Join-Path $TargetPath "bin\64bit\ascent-obs.exe")) {
+    throw "$TargetPath holds Ascent's recorder (ascent-obs.exe). Use an empty folder."
 }
 
 # --- Helper: Copy a single file ---
@@ -83,9 +79,9 @@ function Copy-BuildFile {
 }
 
 # =======================================================
-# 1. Ascent-OBS executable
+# 1. CatchThat OBS executable
 # =======================================================
-Write-Host "`n--- Ascent-OBS Executable ---"
+Write-Host "`n--- CatchThat OBS Executable ---"
 Copy-BuildFile (Join-Path $AscentObsDir "x64\Release\$Prefix-obs.exe") "bin\64bit"
 
 # =======================================================
@@ -195,7 +191,7 @@ foreach ($entry in $TestExes.GetEnumerator()) {
     Copy-BuildFile (Join-Path $BuildDir $entry.Key) $entry.Value
 }
 
-# obs-ffmpeg-mux.exe -> renamed to the brand's name (util/recorder-brand.h)
+# obs-ffmpeg-mux.exe -> renamed to RECORDER_MUX (util/recorder-brand.h)
 $MuxSource = Join-Path $RunDir "bin\64bit\obs-ffmpeg-mux.exe"
 Copy-BuildFile $MuxSource "bin\64bit" $MuxName
 
@@ -432,16 +428,11 @@ foreach ($file in $AscentOverlayFiles) {
 }
 
 # =======================================================
-# CatchThat only: no Ascent name in the texts, licence and source offer for
-# the recorder itself at the root of the package
+# Licence and source offer for the recorder itself, at the root of the package
 # =======================================================
-if ($Brand -eq "CatchThat" -and -not $DryRun) {
+if (-not $DryRun) {
     # .NET file calls do not follow PowerShell's current folder
     $TargetFull = (Resolve-Path -LiteralPath $TargetPath).ProviderPath
-    $HookSource = Join-Path $TargetFull "data\obs-plugins\win-capture\obs\SOURCE.txt"
-    $Text = [IO.File]::ReadAllText($HookSource)
-    [IO.File]::WriteAllText($HookSource, $Text.Replace("Ascent", "CatchThat"))
-
     $Commit = (git -C $PSScriptRoot rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0 -or $Commit -notmatch "^[0-9a-f]{40}$") { throw "cannot read the source commit" }
     $Offer = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "catchthat-source.txt"))

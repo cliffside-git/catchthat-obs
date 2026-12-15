@@ -154,11 +154,7 @@ char *get_hook_path(bool b64)
  * sandboxed (AppContainer) games read it, and keeps the recorder library
  * folder free of a DLL a game holds open, so library updates never fail on
  * it. The copy keeps OBS's signature (Authenticode covers content, not path). */
-#ifdef RECORDER_BRAND_CATCHTHAT
 #define OBS_HOOK_PROGRAMDATA_DIR L"catchthat-obs-hook\\"
-#else
-#define OBS_HOOK_PROGRAMDATA_DIR L"ascent-obs-hook\\"
-#endif
 
 static bool programdata_obs64_hook_exists = false;
 static bool programdata_obs32_hook_exists = false;
