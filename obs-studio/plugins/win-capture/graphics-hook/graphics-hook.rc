@@ -20,15 +20,15 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Ascent"
-      VALUE "FileDescription", "Ascent Graphics Hook"
+      VALUE "CompanyName", "Cliffside"
+      VALUE "FileDescription", "CatchThat Graphics Hook"
       VALUE "FileVersion", HOOK_VERSION_NAME
       VALUE "InternalName", "graphics"
       VALUE "OriginalFilename", "graphics"
-      VALUE "ProductName", "Ascent Graphics"
+      VALUE "ProductName", "CatchThat Graphics"
       VALUE "ProductVersion", HOOK_VERSION_NAME
-      VALUE "Comments", "Ascent"
-      VALUE "LegalCopyright", "Copyright Ascent © 2025"
+      VALUE "Comments", "CatchThat"
+      VALUE "LegalCopyright", "Copyright Cliffside © 2025"
     END
   END
 

@@ -2,7 +2,8 @@
 
 /* Which graphics hook game capture talks to.
  *
- * "ascent" is our own fork's hook (ascent-graphics-hook32/64.dll, Ascent_*
+ * "ascent" (the id the app sends, kept from ascent-obs) is our own hook
+ * (catchthat-graphics-hook32/64.dll, CatchThat_*
  * object names, hook_info with ready_to_capture). "obs" is upstream OBS
  * Studio's unmodified, OBS-signed hook (graphics-hook32/64.dll, CaptureHook_*
  * names, the 648-byte hook_info), shipped in data/obs-plugins/win-capture/obs/.
@@ -20,6 +21,7 @@
 
 #include "graphics-hook-info.h"
 #include "obs-hook-info.h"
+#include <util/recorder-brand.h>
 
 #define HOOK_FLAVOR_ASCENT_NAME "ascent"
 #define HOOK_FLAVOR_OBS_NAME "obs"
@@ -109,8 +111,8 @@ static const struct hook_profile hook_profile_ascent = {
 	SHMEM_TEXTURE,
 	PIPE_NAME,
 	sizeof(struct hook_info),
-	"ascent-graphics-hook32.dll",
-	"ascent-graphics-hook64.dll",
+	RECORDER_FILE_PREFIX "-graphics-hook32.dll",
+	RECORDER_FILE_PREFIX "-graphics-hook64.dll",
 	"inject-helper32.exe",
 	"inject-helper64.exe",
 	true,

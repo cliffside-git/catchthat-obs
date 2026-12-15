@@ -95,7 +95,7 @@ void TestFilterLifecycle() {
       CHECK(FilterCount(mic) == 1);
 
       OBSSourceAutoRelease filter = obs_source_get_filter_by_name(
-          mic, "ascentobs noise suppression");
+          mic, "catchthatobs noise suppression");
       CHECK(filter != nullptr);
       if (filter) {
         CHECK(strcmp(obs_source_get_id(filter), kNoiseSuppressFilterId) == 0);
@@ -111,7 +111,7 @@ void TestFilterLifecycle() {
       CHECK(FilterCount(mic) == 1);
 
       OBSSourceAutoRelease attached = obs_source_get_filter_by_name(
-          mic, "ascentobs noise suppression");
+          mic, "catchthatobs noise suppression");
       weak_filter = obs_source_get_weak_source(attached);
     }
     // the source keeps the filter after the control goes away

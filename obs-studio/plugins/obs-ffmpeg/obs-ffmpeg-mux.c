@@ -17,6 +17,7 @@
 #include "ffmpeg-mux/ffmpeg-mux.h"
 #include "obs-ffmpeg-mux.h"
 #include "obs-ffmpeg-formats.h"
+#include <util/recorder-brand.h>
 
 #ifdef _WIN32
 #include "util/windows/win-version.h"
@@ -34,7 +35,7 @@
 #define error(format, ...) do_log(LOG_ERROR, format, ##__VA_ARGS__)
 
 // TODO
-#define MINIMUM_FREE_DISKSPACE_LIMIT L"SOFTWARE\\AscentQA\\OBS"
+#define MINIMUM_FREE_DISKSPACE_LIMIT RECORDER_QA_KEY_W
 #define MAX_REPLAY_TIMEOUT_SECONDS 60
 // arbitrarily decided on 50 MB
 static int64_t kMinFreeDiskspaceBytes = 52428800;
@@ -278,9 +279,9 @@ static void *ffmpeg_mux_create(obs_data_t *settings, obs_output_t *output)
 }
 
 #ifdef _WIN32
-#define FFMPEG_MUX "ascentobs-ffmpeg-mux.exe"
+#define FFMPEG_MUX RECORDER_MUX ".exe"
 #else
-#define FFMPEG_MUX "ascentobs-ffmpeg-mux"
+#define FFMPEG_MUX RECORDER_MUX
 #endif
 
 static inline bool capturing(struct ffmpeg_muxer *stream)

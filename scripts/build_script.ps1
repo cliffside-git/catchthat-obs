@@ -8,8 +8,12 @@ param(
 $ObsStudioDir = Join-Path $PSScriptRoot "..\obs-studio"
 $ObsStudioDir = (Resolve-Path $ObsStudioDir -ErrorAction Stop).Path
 
+# Names from obs-studio/libobs/util/recorder-brand.h
+$Prefix = "catchthat"
+$MuxName = "catchthat-ffmpeg-mux.exe"
+
 if ($TargetPath -eq "") {
-    $TargetPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "ascent-obs"
+    $TargetPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "$Prefix-obs"
 }
 
 $AscentObsDir = Join-Path $PSScriptRoot "..\ascent-obs"
@@ -23,13 +27,19 @@ $SkipCount = 0
 $ErrorCount = 0
 
 Write-Host "======================================================="
-Write-Host "  Ascent-OBS Build Collector"
+Write-Host "  CatchThat OBS Build Collector"
 Write-Host "======================================================="
 Write-Host "OBS Studio:    $ObsStudioDir"
 Write-Host "Build Config:  $Configuration"
 Write-Host "Target:        $TargetPath"
 if ($DryRun) { Write-Host "MODE:          DRY RUN (no files will be copied)" -ForegroundColor Yellow }
 Write-Host "======================================================="
+
+# A folder that already holds Ascent's recorder would ship both input overlays,
+# which register the same source and read different shared memory.
+if (Test-Path -LiteralPath (Join-Path $TargetPath "bin\64bit\ascent-obs.exe")) {
+    throw "$TargetPath holds Ascent's recorder (ascent-obs.exe). Use an empty folder."
+}
 
 # --- Helper: Copy a single file ---
 function Copy-BuildFile {
@@ -69,10 +79,10 @@ function Copy-BuildFile {
 }
 
 # =======================================================
-# 1. Ascent-OBS executable
+# 1. CatchThat OBS executable
 # =======================================================
-Write-Host "`n--- Ascent-OBS Executable ---"
-Copy-BuildFile (Join-Path $AscentObsDir "x64\Release\ascent-obs.exe") "bin\64bit"
+Write-Host "`n--- CatchThat OBS Executable ---"
+Copy-BuildFile (Join-Path $AscentObsDir "x64\Release\$Prefix-obs.exe") "bin\64bit"
 
 # =======================================================
 # 2. Third-party dependencies from .deps
@@ -181,9 +191,9 @@ foreach ($entry in $TestExes.GetEnumerator()) {
     Copy-BuildFile (Join-Path $BuildDir $entry.Key) $entry.Value
 }
 
-# obs-ffmpeg-mux.exe -> renamed to ascentobs-ffmpeg-mux.exe
+# obs-ffmpeg-mux.exe -> renamed to RECORDER_MUX (util/recorder-brand.h)
 $MuxSource = Join-Path $RunDir "bin\64bit\obs-ffmpeg-mux.exe"
-Copy-BuildFile $MuxSource "bin\64bit" "ascentobs-ffmpeg-mux.exe"
+Copy-BuildFile $MuxSource "bin\64bit" $MuxName
 
 # =======================================================
 # 6. Plugin DLLs -> obs-plugins\64bit
@@ -207,7 +217,8 @@ $Plugins = @(
 )
 
 foreach ($plugin in $Plugins) {
-    Copy-BuildFile (Join-Path $BuildDir "plugins\$plugin\$Configuration\$plugin.dll") "obs-plugins\64bit"
+    $dll = if ($plugin -eq "ascent-input-overlay") { "$Prefix-input-overlay.dll" } else { "$plugin.dll" }
+    Copy-BuildFile (Join-Path $BuildDir "plugins\$plugin\$Configuration\$dll") "obs-plugins\64bit"
 }
 
 # =======================================================
@@ -334,8 +345,8 @@ $WinCaptureFiles = @(
     "get-graphics-offsets64.exe"
     "inject-helper32.exe"
     "inject-helper64.exe"
-    "ascent-graphics-hook32.dll"
-    "ascent-graphics-hook64.dll"
+    "$Prefix-graphics-hook32.dll"
+    "$Prefix-graphics-hook64.dll"
 )
 
 $WinCapRunDir = Join-Path $RunDir "data\obs-plugins\win-capture"
@@ -406,13 +417,27 @@ $AscentOverlayFiles = @(
 )
 
 foreach ($file in $AscentOverlayFiles) {
+    $destName = $file -replace "^ascent-", "$Prefix-"
     $runPath = Join-Path $AscentOverlayRunDir $file
     if (Test-Path $runPath) {
-        Copy-BuildFile $runPath "data\obs-plugins\ascent-input-overlay"
+        Copy-BuildFile $runPath "data\obs-plugins\$Prefix-input-overlay" $destName
     } else {
         $srcPath = Join-Path $AscentOverlaySrcDir $file
-        Copy-BuildFile $srcPath "data\obs-plugins\ascent-input-overlay"
+        Copy-BuildFile $srcPath "data\obs-plugins\$Prefix-input-overlay" $destName
     }
+}
+
+# =======================================================
+# Licence and source offer for the recorder itself, at the root of the package
+# =======================================================
+if (-not $DryRun) {
+    # .NET file calls do not follow PowerShell's current folder
+    $TargetFull = (Resolve-Path -LiteralPath $TargetPath).ProviderPath
+    $Commit = (git -C $PSScriptRoot rev-parse HEAD).Trim()
+    if ($LASTEXITCODE -ne 0 -or $Commit -notmatch "^[0-9a-f]{40}$") { throw "cannot read the source commit" }
+    $Offer = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "catchthat-source.txt"))
+    [IO.File]::WriteAllText((Join-Path $TargetFull "SOURCE.txt"), $Offer.Replace("@COMMIT@", $Commit))
+    Copy-BuildFile (Join-Path $ObsStudioDir "COPYING") "." "LICENSE.txt"
 }
 
 # =======================================================

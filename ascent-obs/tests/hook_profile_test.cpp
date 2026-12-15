@@ -96,19 +96,19 @@ void TestObsNames() {
   CHECK(strcmp(p->inject_helper32, "obs/inject-helper32.exe") == 0);
 }
 
-void TestAscentNamesUnchanged() {
-  printf("ascent flavour names (unchanged)\n");
+void TestOwnHookNames() {
+  printf("own hook names\n");
   const hook_profile* p = &hook_profile_ascent;
-  CHECK(ObjectName(p->event_restart, 7) == L"Ascent_CaptureHook_Restart7");
-  CHECK(ObjectName(p->keepalive, 7) == L"Ascent_CaptureHook_KeepAlive7");
-  CHECK(ObjectName(p->shmem_hook_info, 7) == L"Ascent_CaptureHook_HookInfo7");
+  CHECK(ObjectName(p->event_restart, 7) == L"CatchThat_CaptureHook_Restart7");
+  CHECK(ObjectName(p->keepalive, 7) == L"CatchThat_CaptureHook_KeepAlive7");
+  CHECK(ObjectName(p->shmem_hook_info, 7) == L"CatchThat_CaptureHook_HookInfo7");
   wchar_t tex[64];
   CHECK(hook_profile_texture_map_name(p, 658220, 1, tex, 64));
-  CHECK(Same(tex, L"Ascent_CaptureHook_Texture_658220_1"));
+  CHECK(Same(tex, L"CatchThat_CaptureHook_Texture_658220_1"));
   char pipe[64];
   CHECK(hook_profile_pipe_name(p, 7, pipe, sizeof(pipe)));
-  CHECK(strcmp(pipe, "Ascent_CaptureHook_Pipe7") == 0);
-  CHECK(strcmp(p->hook_dll64, "ascent-graphics-hook64.dll") == 0);
+  CHECK(strcmp(pipe, "CatchThat_CaptureHook_Pipe7") == 0);
+  CHECK(strcmp(p->hook_dll64, "catchthat-graphics-hook64.dll") == 0);
   CHECK(strcmp(p->inject_helper64, "inject-helper64.exe") == 0);
 }
 
@@ -205,7 +205,7 @@ void TestMainWindowThread() {
 int main() {
   TestLayout();
   TestObsNames();
-  TestAscentNamesUnchanged();
+  TestOwnHookNames();
   TestHelperArgs();
   TestFlavorNames();
   TestMainWindowThread();
