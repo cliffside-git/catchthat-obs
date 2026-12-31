@@ -2,11 +2,9 @@
 #include <obs.hpp>
 
 #include <windows.h>
+#include <atomic>
 #include <base/macros.h>
 #include "obs_control/scene/source.h"
-#include <memory>
-
-class DisplayContext;
 
 namespace obs_control {
 
@@ -39,9 +37,8 @@ public:
  
 
 private:
-  friend void RenderWindow(void *data, uint32_t cx, uint32_t cy);
-  
-  void OnRender(uint32_t cx, uint32_t cy);
+  static void CheckPicture(void* data);
+  void OnRender();
 
   void Reset();
   
@@ -49,16 +46,12 @@ private:
   Delegate* delegate_;
 
   bool is_register_;
-  uint32_t test_completed_;
+  std::atomic<uint32_t> test_completed_;
 
   bool test_black_texture_;
 
   uint64_t next_black_test_time_stamp;
   uint64_t black_texture_detection_counter;
-
-  gs_stagesurf_t* black_texture_tester_;
-
-  std::unique_ptr<DisplayContext> display_context_;
 
   CRITICAL_SECTION display_critical_section_;
   DISALLOW_COPY_AND_ASSIGN(OBSDisplayTester);
